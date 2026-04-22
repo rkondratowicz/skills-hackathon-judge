@@ -1,0 +1,712 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Hackathon Results</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Mono:wght@400&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;0,9..40,500;1,9..40,300&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg:         #0a0a0b;
+      --surface:    #111114;
+      --border:     #27272f;
+      --border-hi:  #3d3d4a;
+      --text:       #e8e8f0;
+      --text-muted: #888898;
+      --text-dim:   #6a6a80;
+      --gold:       #f0c040;
+      --gold-dim:   #8a6a10;
+      --silver:     #a0a8b8;
+      --silver-dim: #505870;
+      --bronze:     #c07840;
+      --bronze-dim: #6a3a10;
+      --accent:     #6060f8;
+      --green:      #40c878;
+      --red:        #e85050;
+      --max-w:      1100px;
+      --radius:     6px;
+    }
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { font-size: 16px; scroll-behavior: smooth; }
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 300;
+      line-height: 1.6;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+    body::before {
+      content: '';
+      position: fixed; inset: 0;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='1'/%3E%3C/svg%3E");
+      background-size: 200px 200px;
+      opacity: 0.028;
+      pointer-events: none;
+      z-index: 0;
+    }
+    .page { position: relative; z-index: 1; }
+    .container { max-width: var(--max-w); margin: 0 auto; padding: 0 2rem; }
+
+    /* Header */
+    header {
+      padding: 6rem 0 5rem;
+      min-height: 100vh;
+      border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+      display: flex; flex-direction: column; justify-content: center;
+    }
+    header::before {
+      content: '';
+      position: absolute; inset: 0;
+      background-image:
+        linear-gradient(var(--border) 1px, transparent 1px),
+        linear-gradient(90deg, var(--border) 1px, transparent 1px);
+      background-size: 80px 80px;
+      opacity: 0.35;
+      pointer-events: none;
+      mask-image: radial-gradient(ellipse 80% 70% at 20% 50%, black 30%, transparent 100%);
+      -webkit-mask-image: radial-gradient(ellipse 80% 70% at 20% 50%, black 30%, transparent 100%);
+    }
+    header::after {
+      content: '';
+      position: absolute; bottom: -1px; left: 0;
+      width: 33%; height: 2px;
+      background: linear-gradient(90deg, var(--accent), transparent);
+    }
+    .header-meta {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.75rem; letter-spacing: 0.2em; text-transform: uppercase;
+      color: var(--accent); margin-bottom: 1.8rem;
+    }
+    h1 {
+      font-family: 'Bebas Neue', sans-serif;
+      font-size: clamp(5rem, 14vw, 11rem);
+      line-height: 0.88; letter-spacing: 0.02em; color: var(--text);
+    }
+    h1 em { font-style: normal; color: var(--text-dim); display: block; }
+    .header-sub { margin-top: 3rem; display: flex; align-items: center; gap: 3.5rem; flex-wrap: wrap; }
+    .header-stat { display: flex; flex-direction: column; gap: 0.3rem; }
+    .header-stat__value { font-family: 'Bebas Neue', sans-serif; font-size: 3.5rem; line-height: 1; }
+    .header-stat__label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim);
+    }
+    .header-divider { width: 1px; height: 3.5rem; background: var(--border-hi); flex-shrink: 0; }
+    .scroll-hint {
+      margin-top: 4rem;
+      font-family: 'DM Mono', monospace;
+      font-size: 0.65rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim);
+      animation: nudge 2.5s ease-in-out infinite;
+    }
+    @keyframes nudge {
+      0%, 100% { transform: translateY(0); opacity: 0.5; }
+      50%       { transform: translateY(5px); opacity: 1; }
+    }
+
+    /* Sections */
+    .section { padding: 4rem 0; border-bottom: 1px solid var(--border); }
+    .section-label {
+      font-family: 'DM Mono', monospace;
+      font-size: 0.68rem; letter-spacing: 0.2em; text-transform: uppercase; color: var(--text-dim);
+      margin-bottom: 2rem; display: flex; align-items: center; gap: 0.75rem;
+    }
+    .section-label::after { content: ''; flex: 1; height: 1px; background: var(--border); }
+
+    /* Podium sections */
+    .reveal-section {
+      padding: 6rem 0; border-bottom: 1px solid var(--border);
+      position: relative; overflow: hidden;
+    }
+    .reveal-section::before {
+      content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 3px;
+    }
+    .reveal-section--bronze::before { background: var(--bronze); }
+    .reveal-section--silver::before { background: var(--silver); }
+    .reveal-section--gold::before   { background: var(--gold); box-shadow: 0 0 60px rgba(240,192,64,0.5); }
+    .reveal-section--gold {
+      background: linear-gradient(180deg, #0f0d00 0%, var(--bg) 55%);
+    }
+    .reveal-section--gold::after {
+      content: ''; position: absolute; inset: 0;
+      background: radial-gradient(ellipse at 50% 0%, rgba(240,192,64,0.07) 0%, transparent 65%);
+      pointer-events: none;
+    }
+    .podium-card {
+      display: grid; grid-template-columns: auto 1fr auto;
+      gap: 3rem; align-items: center; position: relative; z-index: 1;
+      max-width: 820px;
+    }
+    .podium-medal { text-align: center; }
+    .podium-emoji { font-size: 4rem; line-height: 1; display: block; }
+    .reveal-section--gold .podium-emoji {
+      font-size: 5.5rem;
+      filter: drop-shadow(0 0 20px rgba(240,192,64,0.7));
+      animation: pulse-trophy 3s ease-in-out infinite;
+    }
+    @keyframes pulse-trophy {
+      0%, 100% { filter: drop-shadow(0 0 12px rgba(240,192,64,0.5)); transform: translateY(0); }
+      50%       { filter: drop-shadow(0 0 32px rgba(240,192,64,1));   transform: translateY(-5px); }
+    }
+    .podium-medal-label {
+      font-family: 'DM Mono', monospace; font-size: 0.58rem;
+      letter-spacing: 0.2em; text-transform: uppercase; display: block; margin-top: 0.5rem;
+    }
+    .reveal-section--bronze .podium-medal-label { color: var(--bronze); }
+    .reveal-section--silver .podium-medal-label { color: var(--silver); }
+    .reveal-section--gold   .podium-medal-label { color: var(--gold); }
+    .podium-place {
+      font-family: 'DM Mono', monospace; font-size: 0.65rem;
+      letter-spacing: 0.22em; text-transform: uppercase; margin-bottom: 0.6rem;
+    }
+    .reveal-section--bronze .podium-place { color: var(--bronze-dim); }
+    .reveal-section--silver .podium-place { color: var(--silver-dim); }
+    .reveal-section--gold   .podium-place { color: var(--gold-dim); }
+    .podium-name { font-family: 'Bebas Neue', sans-serif; letter-spacing: 0.03em; line-height: 0.9; }
+    .reveal-section--bronze .podium-name { font-size: clamp(2rem, 4vw, 3rem);     color: var(--text); }
+    .reveal-section--silver .podium-name { font-size: clamp(2.5rem, 5vw, 4rem);   color: var(--silver); }
+    .reveal-section--gold   .podium-name { font-size: clamp(3.5rem, 8vw, 6.5rem); color: var(--gold); }
+    .podium-author { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--text-dim); margin-top: 0.5rem; }
+    .podium-reason { margin-top: 0.8rem; font-size: 0.9rem; color: var(--text-muted); max-width: 55ch; line-height: 1.5; }
+    .reveal-section--gold .podium-reason { font-size: 1rem; color: var(--text); }
+    .podium-score { text-align: right; flex-shrink: 0; }
+    .podium-score__value { font-family: 'Bebas Neue', sans-serif; line-height: 1; display: block; }
+    .reveal-section--bronze .podium-score__value { font-size: 3rem;   color: var(--bronze); }
+    .reveal-section--silver .podium-score__value { font-size: 3.5rem; color: var(--silver); }
+    .reveal-section--gold   .podium-score__value { font-size: 5rem;   color: var(--gold); }
+    .podium-score__denom { font-family: 'DM Mono', monospace; font-size: 0.65rem; letter-spacing: 0.1em; display: block; margin-top: 0.3rem; color: var(--text-dim); }
+    .reveal-section--gold .podium-score__denom { color: var(--gold-dim); }
+
+    /* Scorecards */
+    .scorecard-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(340px, 1fr)); gap: 1.5rem; }
+    .scorecard {
+      background: var(--surface); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 1.75rem;
+      position: relative; transition: border-color 0.2s, transform 0.2s;
+    }
+    .scorecard:hover { border-color: var(--border-hi); transform: translateY(-2px); }
+    .scorecard--winner { border-color: var(--gold-dim); background: linear-gradient(160deg, #141208 0%, var(--surface) 60%); }
+    .scorecard--winner::after {
+      content: '★ WINNER'; position: absolute; top: 1rem; right: 1rem;
+      font-family: 'DM Mono', monospace; font-size: 0.55rem; letter-spacing: 0.2em;
+      color: var(--gold); background: rgba(240,192,64,0.1);
+      border: 1px solid var(--gold-dim); padding: 0.25em 0.6em; border-radius: 3px;
+    }
+    .sc-rank-line { display: flex; align-items: baseline; gap: 0.5rem; margin-bottom: 1rem; }
+    .sc-rank { font-family: 'Bebas Neue', sans-serif; font-size: 2.5rem; line-height: 1; }
+    .sc-rank--1 { color: var(--gold); }
+    .sc-rank--2 { color: var(--silver); }
+    .sc-rank--3 { color: var(--bronze); }
+    .sc-rank--n { color: var(--border-hi); }
+    .sc-total { font-family: 'DM Mono', monospace; font-size: 0.72rem; color: var(--text-dim); }
+    .sc-name { font-weight: 500; font-size: 1.1rem; line-height: 1.2; margin-bottom: 0.2rem; }
+    .sc-author { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--text-dim); margin-bottom: 1.4rem; }
+    .score-rows { display: flex; flex-direction: column; gap: 0.55rem; }
+    .score-row { display: grid; grid-template-columns: minmax(0, 1fr) auto; align-items: center; gap: 0.75rem; }
+    .score-row__label { font-family: 'DM Mono', monospace; font-size: 0.62rem; letter-spacing: 0.08em; color: var(--text-dim); white-space: normal; overflow: hidden; text-overflow: ellipsis; line-height: 1.3; }
+    .score-row__bar-wrap { display: flex; align-items: center; gap: 0.5rem; width: 120px; }
+    .score-row__track { flex: 1; height: 7px; background: var(--border); border-radius: 4px; overflow: hidden; }
+    .score-row__fill { height: 100%; border-radius: 4px; }
+    .score-row__fill--dim   { background: var(--border-hi); }
+    .score-row__fill--mid   { background: var(--accent); }
+    .score-row__fill--good  { background: var(--green); }
+    .score-row__fill--bonus { background: var(--gold); }
+    .score-row__val { font-family: 'DM Mono', monospace; font-size: 0.68rem; color: var(--text); min-width: 1.8rem; text-align: right; }
+    .sc-divider { height: 1px; background: var(--border); margin: 1rem 0; }
+    .sc-section-label { font-family: 'DM Mono', monospace; font-size: 0.58rem; letter-spacing: 0.18em; text-transform: uppercase; color: var(--text-dim); margin-bottom: 0.7rem; }
+    .sc-bonus-section { background: rgba(240,192,64,0.04); border: 1px solid rgba(240,192,64,0.1); border-radius: 4px; padding: 0.75rem; margin: 0 -0.75rem; }
+    .sc-list { list-style: none; display: flex; flex-direction: column; gap: 0.4rem; }
+    .sc-list li { font-size: 0.82rem; line-height: 1.4; padding-left: 1rem; position: relative; }
+    .sc-list--good li::before { content: '+'; position: absolute; left: 0; color: var(--green); font-family: 'DM Mono', monospace; font-size: 0.7rem; }
+    .sc-list--bad  li::before { content: '!'; position: absolute; left: 0; color: var(--red);   font-family: 'DM Mono', monospace; font-size: 0.7rem; font-weight: bold; }
+    .sc-none { font-family: 'DM Mono', monospace; font-size: 0.7rem; color: var(--text-dim); font-style: italic; }
+    .sc-improvement { font-size: 0.82rem; line-height: 1.4; border-left: 2px solid var(--accent); padding-left: 0.75rem; }
+
+    footer { padding: 2.5rem 0; border-top: 1px solid var(--border); }
+    .footer-inner { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 1rem; }
+    .footer-brand { font-family: 'Bebas Neue', sans-serif; font-size: 1.2rem; letter-spacing: 0.06em; color: var(--text-dim); }
+    .footer-meta { font-family: 'DM Mono', monospace; font-size: 0.65rem; color: var(--text-dim); letter-spacing: 0.1em; }
+
+    @keyframes fade-up {
+      from { opacity: 0; transform: translateY(14px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+    .animate { opacity: 0; }
+    .animate.visible { animation: fade-up 0.5s cubic-bezier(0.2,0,0,1) both; }
+    .delay-1 { animation-delay: 0.06s; }
+    .delay-2 { animation-delay: 0.12s; }
+    .delay-3 { animation-delay: 0.18s; }
+    .delay-4 { animation-delay: 0.24s; }
+    .delay-5 { animation-delay: 0.30s; }
+
+    @media (max-width: 640px) {
+      h1 { font-size: 3rem; }
+      .podium-card { grid-template-columns: auto 1fr; grid-template-rows: auto auto; }
+      .podium-score { grid-column: 2; margin-top: 0.5rem; text-align: left; }
+      .reveal-section--bronze .podium-score__value { font-size: 2rem; }
+      .reveal-section--silver .podium-score__value { font-size: 2.5rem; }
+      .reveal-section--gold   .podium-score__value { font-size: 3.5rem; }
+      .scorecard-grid { grid-template-columns: 1fr; }
+      .reveal-section { padding: 4rem 0; }
+    }
+
+    [v-cloak] { display: none; }
+  </style>
+</head>
+<body>
+
+<!-- ═══════════════════════════════════════════════════════════════════════════
+  AGENT: fill in this data object only. Do not touch any other part of the file.
+═══════════════════════════════════════════════════════════════════════════ -->
+<script>
+const HACKATHON_DATA = {
+  title: "Flight Instructor",
+  date: "22 April 2026",
+  submissions: [
+    {
+      name: "adoption-schedule-checker",
+      author: "nhsbsa-matgr",
+      reason: "Highly prescriptive NHSBSA-specific workflow with live schedule fetching, phase-to-status mapping, and actionable OpenRewrite upgrade links — the strongest submission end-to-end.",
+      scores: {
+        description:              5,
+        domainSpecificity:        5,
+        contextEfficiency:        4,
+        scopeCoherence:           5,
+        instructionCalibration:   5,
+        structureSize:            4,
+        patternsUsed:             5,
+        proceduresVsDeclarations: 5,
+        organisationalValue:      5,
+        novelty:                  5,
+        polishDocumentation:      4,
+      },
+      highlights: [
+        "Validation checklist directly guards against every common failure mode (stale data, missed runtimes, missing verdict) without adding significant length.",
+        "Gotchas are unusually thorough and NHSBSA-specific — multi-module Maven builds, Lambda runtime string parsing, and Ruby's deprecated-language status.",
+        "Live schedule fetching combined with OpenRewrite recipe links transforms the skill from a read-only auditor into an actionable upgrade assistant.",
+      ],
+      blockers: [],
+      topImprovement: "Add 3–6 example eval queries (should-trigger and near-miss should-not-trigger) so the description can be regression-tested if it is ever edited.",
+    },
+    {
+      name: "sed-a11y-dom-order",
+      author: "nhsbsa-beny-matthew.sundaresan",
+      reason: "Tightly scoped to SED forms with a structured output template, severity taxonomy, and SED-specific gotchas that would prevent the most common real-world screen-reader failures.",
+      scores: {
+        description:              4,
+        domainSpecificity:        5,
+        contextEfficiency:        4,
+        scopeCoherence:           5,
+        instructionCalibration:   4,
+        structureSize:            5,
+        patternsUsed:             5,
+        proceduresVsDeclarations: 5,
+        organisationalValue:      5,
+        novelty:                  5,
+        polishDocumentation:      4,
+      },
+      highlights: [
+        "Output template forces structured, reproducible findings with expected vs actual announcement, severity, location, and suggested fix.",
+        "Gotchas capture genuinely non-obvious failure modes: re-rendered components losing id stability and CSS reordering faking DOM order.",
+        "Scope exclusions in the description are precise and actionable, preventing the skill from triggering on adjacent tasks like contrast or performance.",
+      ],
+      blockers: [],
+      topImprovement: "Add one fully worked example finding in the output template so new users immediately understand the calibration of detail required rather than under- or over-reporting.",
+    },
+    {
+      name: "wcag22-accessibility",
+      author: "nhsbsa-anteg",
+      reason: "Exceptional domain specificity with exact WCAG 2.2 thresholds, a comprehensive trigger description, and standout gotchas — held back only by the absence of progressive disclosure for its reference tables.",
+      scores: {
+        description:              5,
+        domainSpecificity:        5,
+        contextEfficiency:        3,
+        scopeCoherence:           4,
+        instructionCalibration:   4,
+        structureSize:            4,
+        patternsUsed:             4,
+        proceduresVsDeclarations: 4,
+        organisationalValue:      5,
+        novelty:                  5,
+        polishDocumentation:      4,
+      },
+      highlights: [
+        "Gotchas section names exact SCs, code-level failure mechanisms, and concrete fixes — far above the generic-advice threshold that most skills fall into.",
+        "New in WCAG 2.2 quick-reference table lets the agent instantly identify the nine most commonly missed 2.2-specific criteria without scanning the full reference.",
+        "Trigger description lists both formal standard names and natural-language phrases, making it robust against varied user phrasing.",
+      ],
+      blockers: [],
+      topImprovement: "Move the four-principle reference tables into a references/wcag22-criteria.md file and load only when needed; this would cut inline context by ~60% for the most common use cases.",
+    },
+    {
+      name: "skill-code-syntax-and-grammar-checker",
+      author: "nhsbsa-lorob",
+      reason: "Well-structured four-checklist inspection protocol with excellent instruction calibration and size, covering a genuine gap in the library; domain specificity could be more NHS-specific.",
+      scores: {
+        description:              4,
+        domainSpecificity:        3,
+        contextEfficiency:        4,
+        scopeCoherence:           4,
+        instructionCalibration:   5,
+        structureSize:            5,
+        patternsUsed:             5,
+        proceduresVsDeclarations: 4,
+        organisationalValue:      4,
+        novelty:                  4,
+        polishDocumentation:      4,
+      },
+      highlights: [
+        "Four-checklist structure (syntax → identifiers → comments → acronyms) gives the agent an unambiguous, sequenced inspection protocol.",
+        "Acronym handling sub-skill (expand on first use, flag unresolved, distinguish domain-standard vs undefined) is a specific, non-obvious capability valuable for NHS codebases.",
+        "Gotchas address real failure modes: API-contract risk on identifier renames and the 'compiles does not equal clear' observation.",
+      ],
+      blockers: [],
+      topImprovement: "Add 3–6 concrete eval queries as a references/eval-queries.md file so future maintainers can verify description triggering without manual testing and push polish to 5/5.",
+    },
+    {
+      name: "springboot4-best-practices",
+      author: "nhsbsa-nusam",
+      reason: "Exceptional domain specificity for Spring Boot 4 and Jakarta EE migration with a production-ready report template; context efficiency and patterns would benefit from conditional reference loading.",
+      scores: {
+        description:              4,
+        domainSpecificity:        5,
+        contextEfficiency:        3,
+        scopeCoherence:           4,
+        instructionCalibration:   4,
+        structureSize:            4,
+        patternsUsed:             3,
+        proceduresVsDeclarations: 4,
+        organisationalValue:      5,
+        novelty:                  5,
+        polishDocumentation:      3,
+      },
+      highlights: [
+        "Spring Boot 4-specific rules (Jakarta EE namespace migration, Java 21 requirement, fail_on_pagination_with_collection_fetch) go well beyond generic Spring advice.",
+        "Structured report template with MAJOR/MINOR/LOW severity buckets, rule IDs, and File/Line/Found/Fix format is immediately actionable for developers.",
+        "Progressive disclosure is correctly applied — SKILL.md stays lean while five detailed reference files carry the full rule catalogue with annotated code examples.",
+      ],
+      blockers: [],
+      topImprovement: "Make reference file loading conditional on which layers are found in Step 1 (e.g. only load controller rules if *Controller.java files exist) to halve unnecessary context consumption on partial codebases.",
+    },
+    {
+      name: "nhsbsa-project-setup",
+      author: "nhsbsa-omoll",
+      reason: "Ships real, ready-to-use template assets and has excellent scope, but inline descriptions duplicate asset content creating significant redundancy and the CI pipeline dependency has no safe fallback.",
+      scores: {
+        description:              4,
+        domainSpecificity:        3,
+        contextEfficiency:        2,
+        scopeCoherence:           4,
+        instructionCalibration:   3,
+        structureSize:            3,
+        patternsUsed:             4,
+        proceduresVsDeclarations: 4,
+        organisationalValue:      5,
+        novelty:                  5,
+        polishDocumentation:      3,
+      },
+      highlights: [
+        "Ships real, ready-to-use template files in assets/ rather than leaving the agent to invent content — the single best design decision in the submission.",
+        "Scope is exemplary: one skill, one workflow, no feature creep; post-setup git commands provide a clean hand-off point.",
+      ],
+      blockers: [
+        "CI-pipeline dependency in Step 2 has no fully-working fallback — if neither the skill nor Option B produces a valid .gitlab-ci.yml the user is left with an incomplete repository setup.",
+      ],
+      topImprovement: "Remove inline descriptions of each template's contents from SKILL.md entirely and replace each section with a single instruction to copy the file from assets/; this cuts the skill to ~80 lines and raises context efficiency from 2/5 to 4/5.",
+    },
+  ]
+}
+</script>
+<!-- ═══════════════════════════════════════════════════════════════════════════
+  END OF AGENT-EDITABLE SECTION
+═══════════════════════════════════════════════════════════════════════════ -->
+
+<div id="app" v-cloak>
+<div class="page">
+
+  <!-- Header -->
+  <header>
+    <div class="container">
+      <p class="header-meta animate">{{ date }} &nbsp;·&nbsp; Agent Skills Hackathon</p>
+      <h1 class="animate delay-1">{{ title }}<em>Results</em></h1>
+      <div class="header-sub">
+        <div class="header-stat">
+          <span class="header-stat__value">{{ ranked.length }}</span>
+          <span class="header-stat__label">Submissions</span>
+        </div>
+        <div class="header-divider"></div>
+        <div class="header-stat">
+          <span class="header-stat__value">{{ maxScore }}</span>
+          <span class="header-stat__label">Max score</span>
+        </div>
+      </div>
+      <p class="scroll-hint">Scroll to build up to the winner ↓</p>
+    </div>
+  </header>
+
+  <!-- 3rd place -->
+  <section v-if="third" class="reveal-section reveal-section--bronze">
+    <div class="container">
+      <p class="section-label animate">3rd place</p>
+      <div class="podium-card animate delay-1">
+        <div class="podium-medal">
+          <span class="podium-emoji">🥉</span>
+          <span class="podium-medal-label">Bronze</span>
+        </div>
+        <div>
+          <p class="podium-place">Third Place</p>
+          <p class="podium-name">{{ third.name }}</p>
+          <p class="podium-author">{{ third.author }}</p>
+          <p class="podium-reason">{{ third.reason }}</p>
+        </div>
+        <div class="podium-score">
+          <span class="podium-score__value">{{ third.total }}</span>
+          <span class="podium-score__denom">out of {{ maxScore }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- 2nd place -->
+  <section v-if="second" class="reveal-section reveal-section--silver">
+    <div class="container">
+      <p class="section-label animate">2nd place</p>
+      <div class="podium-card animate delay-1">
+        <div class="podium-medal">
+          <span class="podium-emoji">🥈</span>
+          <span class="podium-medal-label">Silver</span>
+        </div>
+        <div>
+          <p class="podium-place">Second Place</p>
+          <p class="podium-name">{{ second.name }}</p>
+          <p class="podium-author">{{ second.author }}</p>
+          <p class="podium-reason">{{ second.reason }}</p>
+        </div>
+        <div class="podium-score">
+          <span class="podium-score__value">{{ second.total }}</span>
+          <span class="podium-score__denom">out of {{ maxScore }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Winner -->
+  <section v-if="winner" class="reveal-section reveal-section--gold">
+    <div class="container">
+      <p class="section-label animate">Winner</p>
+      <div class="podium-card animate delay-1">
+        <div class="podium-medal">
+          <span class="podium-emoji">🏆</span>
+          <span class="podium-medal-label">Winner</span>
+        </div>
+        <div>
+          <p class="podium-place">First Place</p>
+          <p class="podium-name">{{ winner.name }}</p>
+          <p class="podium-author">{{ winner.author }}</p>
+          <p class="podium-reason">{{ winner.reason }}</p>
+        </div>
+        <div class="podium-score">
+          <span class="podium-score__value">{{ winner.total }}</span>
+          <span class="podium-score__denom">out of {{ maxScore }}</span>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- Individual scorecards -->
+  <section class="section">
+    <div class="container">
+      <p class="section-label animate">Individual scorecards</p>
+      <div class="scorecard-grid">
+        <div
+          v-for="(s, idx) in ranked"
+          :key="s.name"
+          class="scorecard animate"
+          :class="['delay-' + ((idx % 5) + 1), { 'scorecard--winner': s.rank === 1 }]"
+        >
+          <div class="sc-rank-line">
+            <span class="sc-rank" :class="rankClass(s.rank)">{{ s.rank }}</span>
+            <span class="sc-total">{{ s.total }} / {{ maxScore }}</span>
+          </div>
+          <div class="sc-name">{{ s.name }}</div>
+          <div class="sc-author">{{ s.author }}</div>
+
+          <div class="sc-section-label">Quality dimensions</div>
+          <div class="score-rows">
+            <div v-for="dim in qualityDims" :key="dim.key" class="score-row">
+              <span class="score-row__label" :title="dim.tooltip">{{ dim.label }}</span>
+              <div class="score-row__bar-wrap">
+                <div class="score-row__track">
+                  <div class="score-row__fill" :class="fillClass(s.scores[dim.key])" :style="{ width: pct(s.scores[dim.key], 5) + '%' }"></div>
+                </div>
+                <span class="score-row__val">{{ s.scores[dim.key] }}/5</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="sc-divider"></div>
+          <div class="sc-bonus-section">
+          <div class="sc-section-label">Bonus dimensions</div>
+          <div class="score-rows">
+            <div v-for="dim in bonusDims" :key="dim.key" class="score-row">
+              <span class="score-row__label" :title="dim.tooltip">{{ dim.label }}</span>
+              <div class="score-row__bar-wrap">
+                <div class="score-row__track">
+                  <div class="score-row__fill score-row__fill--bonus" :style="{ width: pct(s.scores[dim.key], 5) + '%' }"></div>
+                </div>
+                <span class="score-row__val">{{ s.scores[dim.key] }}/5</span>
+              </div>
+            </div>
+          </div>
+          </div>
+
+          <div class="sc-divider"></div>
+          <div class="sc-section-label">Highlights</div>
+          <ul class="sc-list sc-list--good">
+            <li v-for="h in s.highlights" :key="h">{{ h }}</li>
+          </ul>
+
+          <div class="sc-divider"></div>
+          <div class="sc-section-label">Blockers before merging</div>
+          <p v-if="!s.blockers.length" class="sc-none">None</p>
+          <ul v-else class="sc-list sc-list--bad">
+            <li v-for="b in s.blockers" :key="b">{{ b }}</li>
+          </ul>
+
+          <div class="sc-divider"></div>
+          <div class="sc-section-label">Top improvement</div>
+          <p class="sc-improvement">{{ s.topImprovement }}</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <div class="container">
+      <div class="footer-inner">
+        <span class="footer-brand">Agent Skills Hackathon</span>
+        <span class="footer-meta">Generated {{ date }} &nbsp;·&nbsp; {{ ranked.length }} submissions evaluated</span>
+      </div>
+    </div>
+  </footer>
+
+</div>
+</div>
+
+<script src="https://unpkg.com/vue@3/dist/vue.global.prod.js"></script>
+<script>
+const { createApp } = Vue
+
+createApp({
+  data() {
+    const qualityKeys = [
+      'description', 'domainSpecificity', 'contextEfficiency', 'scopeCoherence',
+      'instructionCalibration', 'structureSize', 'patternsUsed', 'proceduresVsDeclarations'
+    ]
+    const qualityLabels = {
+      description:               'Description',
+      domainSpecificity:         'Domain specificity',
+      contextEfficiency:         'Context efficiency',
+      scopeCoherence:            'Scope coherence',
+      instructionCalibration:    'Instruction calibration',
+      structureSize:             'Structure & size',
+      patternsUsed:              'Patterns used',
+      proceduresVsDeclarations:  'Procedures vs decl.',
+    }
+    const qualityTooltips = {
+      description:               'How clearly the skill description scopes when the skill triggers',
+      domainSpecificity:         'How well the skill uses domain-specific knowledge vs generic instructions',
+      contextEfficiency:         'Whether the context provided is concise and non-redundant',
+      scopeCoherence:            'Whether the skill does one thing well without scope creep',
+      instructionCalibration:    'Whether instructions are prescriptive where needed and flexible elsewhere',
+      structureSize:             'Quality of file organisation and adherence to size limits',
+      patternsUsed:              'Use of agent patterns (plan-validate-execute, gotchas, templates, etc.)',
+      proceduresVsDeclarations:  'Balance of step-by-step procedures vs declarative rules',
+    }
+    const bonusKeys = ['organisationalValue', 'novelty', 'polishDocumentation']
+    const bonusLabels = {
+      organisationalValue: 'Organisational value',
+      novelty:             'Novelty',
+      polishDocumentation: 'Polish & docs',
+    }
+    const bonusTooltips = {
+      organisationalValue: 'How much ongoing value this skill provides to the organisation',
+      novelty:             'How original or innovative the approach is',
+      polishDocumentation: 'Quality of documentation, examples, and overall polish',
+    }
+    return {
+      title: HACKATHON_DATA.title,
+      date:  HACKATHON_DATA.date,
+      qualityDims: qualityKeys.map(k => ({ key: k, label: qualityLabels[k], tooltip: qualityTooltips[k] })),
+      bonusDims:   bonusKeys.map(k => ({ key: k, label: bonusLabels[k], tooltip: bonusTooltips[k] })),
+      rawSubmissions: HACKATHON_DATA.submissions,
+    }
+  },
+  computed: {
+    ranked() {
+      return [...this.rawSubmissions]
+        .map(s => {
+          const q = ['description','domainSpecificity','contextEfficiency','scopeCoherence',
+                     'instructionCalibration','structureSize','patternsUsed','proceduresVsDeclarations']
+                    .reduce((sum, k) => sum + (s.scores[k] || 0), 0)
+          const b = ['organisationalValue','novelty','polishDocumentation']
+                    .reduce((sum, k) => sum + (s.scores[k] || 0), 0)
+          return { ...s, quality: q, bonus: b, total: q + b }
+        })
+        .sort((a, b) => {
+          if (b.total !== a.total) return b.total - a.total
+          // tie-break: organisational value, then description
+          if (b.scores.organisationalValue !== a.scores.organisationalValue)
+            return b.scores.organisationalValue - a.scores.organisationalValue
+          return b.scores.description - a.scores.description
+        })
+        .map((s, i) => ({ ...s, rank: i + 1 }))
+    },
+    winner() { return this.ranked[0] || null },
+    second() { return this.ranked[1] || null },
+    third()  { return this.ranked[2] || null },
+    rest()   { return this.ranked.slice(3) },
+    maxScore() {
+      const qualityKeys = ['description','domainSpecificity','contextEfficiency','scopeCoherence',
+                           'instructionCalibration','structureSize','patternsUsed','proceduresVsDeclarations']
+      const bonusKeys   = ['organisationalValue','novelty','polishDocumentation']
+      return (qualityKeys.length + bonusKeys.length) * 5
+    },
+  },
+  methods: {
+    pct(val, max) { return Math.round((val / max) * 100) },
+    fillClass(score) {
+      if (score <= 2) return 'score-row__fill--dim'
+      if (score === 3) return 'score-row__fill--mid'
+      return 'score-row__fill--good'
+    },
+    rankClass(rank) {
+      if (rank === 1) return 'sc-rank--1'
+      if (rank === 2) return 'sc-rank--2'
+      if (rank === 3) return 'sc-rank--3'
+      return 'sc-rank--n'
+    },
+  },
+  mounted() {
+    const observer = new IntersectionObserver(
+      (entries) => {
+        entries.forEach(entry => {
+          if (entry.isIntersecting) {
+            entry.target.classList.add('visible')
+            observer.unobserve(entry.target)
+          }
+        })
+      },
+      { threshold: 0.12, rootMargin: '0px 0px -28% 0px' }
+    )
+    this.$nextTick(() => {
+      document.querySelectorAll('.animate').forEach(el => observer.observe(el))
+    })
+  },
+}).mount('#app')
+</script>
+</body>
+</html>
